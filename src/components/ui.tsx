@@ -1,6 +1,8 @@
 import {
   useEffect,
   useId,
+  useRef,
+  useLayoutEffect,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -541,6 +543,13 @@ export function Modal({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!open || !element) return;
+    element.showModal?.();
+    return () => element.close?.();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -554,13 +563,13 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div
+    <dialog ref={dialog} aria-labelledby={titleId}
       className="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={`modal modal--${size}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className={`modal modal--${size}`}>
         <div className="modal__header">
           <div>
             <h2 id={titleId} className="modal__title">
@@ -575,7 +584,7 @@ export function Modal({
         <div className="modal__body">{children}</div>
         {footer ? <div className="modal__footer">{footer}</div> : null}
       </div>
-    </div>
+    </dialog>
   );
 }
 

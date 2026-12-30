@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   CalendarClock,
   CheckCircle2,
@@ -412,7 +412,8 @@ export function RequestDetailPage() {
   const role = user!.role;
   const isStaff = role !== 'customer';
   const base = baseForRole(role);
-  const [modal, setModal] = useState<'schedule' | 'assign' | 'cancel' | null>(null);
+  const { state } = useLocation();
+  const [modal, setModal] = useState<'schedule' | 'assign' | 'cancel' | null>(state?.assign ? 'assign' : null);
   const [confirmAcknowledge, setConfirmAcknowledge] = useState(false);
 
   const query = useQuery(
@@ -798,7 +799,7 @@ export function RequestDetailPage() {
         />
       ) : null}
 
-      {modal === 'assign' ? (
+      {modal === 'assign' && permissions.canAssign ? (
         <AssignModal request={request} onClose={() => setModal(null)} onDone={() => onUpdated('Field engineer assigned.')} />
       ) : null}
 

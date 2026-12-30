@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface QueryState<T> {
+  key: string | null;
   data: T | null;
   error: unknown;
   loading: boolean;
@@ -16,25 +17,25 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>) {
   fetcherRef.current = fetcher;
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<QueryState<T>>({
-    data: null,
+    key, data: null,
     error: null,
     loading: key !== null,
   });
 
   useEffect(() => {
     if (key === null) {
-      setState({ data: null, error: null, loading: false });
+      setState({ key, data: null, error: null, loading: false });
       return;
     }
     let alive = true;
-    setState((previous) => ({ data: previous.data, error: null, loading: true }));
+    setState((previous) => ({ key, data: previous.key === key ? previous.data : null, error: null, loading: true }));
     fetcherRef
       .current()
       .then((data) => {
-        if (alive) setState({ data, error: null, loading: false });
+        if (alive) setState({ key, data, error: null, loading: false });
       })
       .catch((error: unknown) => {
-        if (alive) setState((previous) => ({ data: previous.data, error, loading: false }));
+        if (alive) setState((previous) => ({ key, data: previous.data, error, loading: false }));
       });
     return () => {
       alive = false;
@@ -50,6 +51,7 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>) {
     }));
   }, []);
 
+  if (key !== state.key) return { data: null, error: null, loading: key !== null, reload, setData };
   return { ...state, reload, setData };
 }
 

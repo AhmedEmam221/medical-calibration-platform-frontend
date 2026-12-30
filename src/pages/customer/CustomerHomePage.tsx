@@ -1,3 +1,4 @@
+import { Planner } from '../../components/Planner';
 import { Link } from 'react-router-dom';
 import {
   Award,
@@ -29,6 +30,15 @@ import {
 import { PriorityBadge, RequestStatusBadge } from '../../components/domain';
 
 export function CustomerHomePage() {
+  return <div className="page">
+    <Planner />
+    <details className="secondary"><summary>Visits, requests and certificates</summary>
+      <CustomerSummary />
+    </details>
+  </div>;
+}
+
+function CustomerSummary() {
   const { user } = useAuth();
   const query = useQuery(`dashboard:customer:${user!.id}`, () => api.dashboard.customer());
   const data: CustomerDashboard | null = query.data;

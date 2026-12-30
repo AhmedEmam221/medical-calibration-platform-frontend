@@ -1,3 +1,4 @@
+import { Planner } from '../../components/Planner';
 import { Link, Navigate } from 'react-router-dom';
 import {
   Award,
@@ -470,7 +471,10 @@ export function AdminHomePage() {
   if (role === 'admin') {
     return (
       <div className="page">
-        <AdminDashboardView />
+        <Planner />
+        <details className="secondary"><summary>Operations metrics and recent activity</summary>
+          <AdminDashboardView />
+        </details>
       </div>
     );
   }

@@ -5,6 +5,7 @@ import { App } from './app/App';
 import { AuthProvider } from './app/auth';
 import { ToastProvider } from './app/toast';
 import './styles/app.css';
+import './styles/planner.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

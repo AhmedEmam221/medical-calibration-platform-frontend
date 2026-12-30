@@ -1,5 +1,6 @@
+import { Instrument } from '../components/Instrument';
 import type { ReactNode } from 'react';
-import { Activity, CheckCircle2, ShieldCheck, Workflow } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { DEMO_MODE } from '../config';
 import { DemoModeBadge } from '../components/ui';
 
@@ -21,25 +22,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="auth-brand__hero">
-          <h1>Calibration operations, from request to certificate.</h1>
-          <p>
-            One shared workspace for hospital biomedical teams, operations coordinators, field engineers, technical
-            reviewers and final approvers.
-          </p>
-          <ul className="auth-brand__points">
-            <li>
-              <Workflow size={18} aria-hidden="true" />
-              <span>Track every request through scheduling, field work, two-stage review and certificate issue.</span>
-            </li>
-            <li>
-              <ShieldCheck size={18} aria-hidden="true" />
-              <span>Role-scoped access with enforced separation of duties between engineers, reviewers and approvers.</span>
-            </li>
-            <li>
-              <CheckCircle2 size={18} aria-hidden="true" />
-              <span>Customers see only their own organization's equipment, visits, reports and certificates.</span>
-            </li>
-          </ul>
+          <Instrument name="Patient monitor" />
+          <h1>Medical equipment calibration</h1>
+          <p>Track service visits, review calibration reports and find certificates for your equipment.</p>
         </div>
 
         <div className="auth-brand__foot">

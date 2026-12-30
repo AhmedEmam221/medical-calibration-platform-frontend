@@ -1,0 +1,619 @@
+/* Shared navigation */
+.mast {
+  background: var(--navy-900);
+  color: white;
+}
+.mast-inner,
+.mast nav,
+.mast-tools,
+.menu-title,
+.week-head,
+.week-controls,
+.queue-head,
+.filter-summary,
+.record-info dl div,
+.planner-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast-inner {
+  max-width: 1344px;
+  padding: 0 24px;
+  margin: auto;
+  gap: 16px;
+}
+.mast nav {
+  gap: 24px;
+  align-self: stretch;
+}
+.mast nav a {
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid transparent;
+  padding: 3px 4px 0;
+  font-weight: 600;
+}
+.mast nav a.active {
+  border-color: #91d8ae;
+}
+.mast a,
+.mast button {
+  color: white;
+}
+.mast button,
+.mast-tools a {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.mast-tools {
+  gap: 4px;
+  min-height: 70px;
+}
+.mast-tools a b {
+  position: absolute;
+  right: 0;
+  top: 3px;
+  background: #cbefdb;
+  color: #174332;
+  padding: 1px 4px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.mast-name {
+  margin: 0 8px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mast-initials {
+  background: #d9efe4;
+  border-radius: 50%;
+  color: #075f37;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.site-menu {
+  margin: auto;
+  width: min(400px, 94vw);
+  padding: 20px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--navy-900);
+}
+.site-menu::backdrop {
+  background: rgba(20, 41, 60, 0.5);
+}
+.nav-section__title {
+  margin: 12px 0 4px;
+  color: var(--slate-500);
+  font-size: 13px;
+}
+.nav-list {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.nav-link {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 11px;
+  border-radius: 6px;
+  color: var(--navy-900);
+}
+.nav-link.is-active,
+.nav-link:hover {
+  background: #e5f3eb;
+  color: #075f37;
+}
+.app-shell {
+  font-variant-numeric: tabular-nums;
+}
+.app-shell :focus-visible {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 2px;
+}
+.app-shell .mast :focus-visible {
+  outline-color: white;
+  outline-offset: -3px;
+}
+.secondary summary {
+  font-weight: 600;
+  color: var(--blue-700);
+  cursor: pointer;
+  padding: 12px 0;
+}
+.secondary[open] {
+  display: flex;
+  flex-direction: column;
+}
+.secondary[open] > * {
+  margin-bottom: 18px;
+}
+
+/* Seven-day workload and due dates */
+.week,
+.planner {
+  color: var(--navy-900);
+}
+.planner {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  grid-template-columns: 100%;
+}
+.week-head {
+  gap: 14px;
+  margin: 5px 0 20px;
+}
+.week-head h1 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.week-head p,
+.record-info p {
+  color: var(--slate-500);
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.week-controls {
+  gap: 6px;
+  flex: none;
+}
+.week-controls span {
+  margin-right: 10px;
+  font-weight: 500;
+}
+.week button,
+.queue button {
+  border: 0;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.week-controls button {
+  min-width: 40px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid #c8dbd0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.week-days,
+.queue,
+.record-panel {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: white;
+  overflow: hidden;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.week-days button {
+  padding: 16px 18px 13px;
+  text-align: left;
+  font-size: 14px;
+}
+.week-days button + button {
+  border-left: 1px solid #e1ede6;
+}
+.week-days strong {
+  margin-left: 8px;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.week-days i,
+.week-days b {
+  display: block;
+  height: 4px;
+  background: #e2eee7;
+  border-radius: 4px;
+}
+.week-days i {
+  margin: 9px 0;
+}
+.week-days b {
+  background: var(--blue-600);
+}
+.week-days [aria-current] > span:first-child {
+  color: var(--blue-600);
+  font-weight: 700;
+}
+.week-days [aria-pressed='true'],
+.week button:hover,
+.queue button:hover {
+  background: #eef7f1;
+}
+.week-days [aria-pressed='true'] {
+  box-shadow: inset 0 -4px var(--blue-600);
+}
+.week .clear-day,
+.filter-summary button {
+  color: var(--blue-700);
+  font-weight: 600;
+  background: transparent;
+  min-height: 40px;
+}
+.app-shell .week-days button:focus-visible,
+.app-shell .queue button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The date column stays aligned when device names wrap. */
+.planner-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(325px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.queue-head {
+  padding: 18px 20px 9px;
+  gap: 10px;
+}
+.queue-head h2,
+.record-info h3 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.queue-head input {
+  border: 1px solid #c8d9d0;
+  padding: 10px;
+  min-height: 44px;
+  width: min(360px, 55%);
+  border-radius: 8px;
+  font-size: 14px;
+  color: inherit;
+}
+.queue-tabs {
+  display: flex;
+  padding: 0 15px;
+  gap: 14px;
+}
+.queue-tabs button {
+  min-height: 49px;
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 4px;
+}
+.queue-tabs b {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 12px;
+  min-width: 21px;
+  padding: 2px 5px;
+  background: #ecf1ef;
+  border-radius: 9px;
+}
+.queue-tabs button[aria-pressed='true'] {
+  color: var(--blue-700);
+  border-color: var(--blue-600);
+}
+.queue-tabs button[aria-pressed='true'] b {
+  background: #d8f1e3;
+}
+.filter-summary,
+.queue-empty {
+  padding: 6px 18px;
+  color: var(--slate-500);
+  border-top: 1px solid var(--border);
+}
+.queue-empty {
+  padding-block: 36px;
+  text-align: center;
+}
+.queue .queue-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto 16px;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid #dfebe4;
+  text-align: left;
+  padding: 13px 19px;
+  min-height: 74px;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.queue-row small {
+  display: block;
+  font-weight: 400;
+  color: var(--slate-500);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.queue-row > span:first-child {
+  font-weight: 650;
+}
+.queue .queue-row[aria-pressed='true'] {
+  box-shadow: inset 4px 0 var(--blue-600);
+  background: #e5f3eb;
+}
+.queue-status {
+  font-size: 13px;
+  padding: 4px 9px;
+  background: #edf2f4;
+  color: #334e65;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.queue-row[aria-pressed='true'] .queue-status {
+  background: #d4eee1;
+  color: #075f37;
+}
+.queue .queue-status[data-alert='true'] {
+  color: #913f13;
+  background: #fff0de;
+}
+.wide-details {
+  position: sticky;
+  top: 12px;
+}
+.instrument {
+  display: grid;
+  place-items: center;
+  background-color: var(--navy-900);
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.instrument svg {
+  width: 100%;
+  max-height: 205px;
+}
+.record-info {
+  padding: 20px 23px 17px;
+  overflow-wrap: anywhere;
+}
+.record-info dl {
+  margin: 12px 0 20px;
+}
+.record-info dl div {
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #dfeae3;
+}
+.record-info dt {
+  flex: none;
+  color: var(--slate-500);
+}
+.record-info dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 650;
+}
+.record-info > a,
+.record-info .return-list {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  min-height: 46px;
+  width: 100%;
+  color: var(--blue-700);
+}
+.record-info .record-action {
+  background: var(--blue-600);
+  color: white;
+  border-radius: 7px;
+}
+.record-action:hover {
+  background: var(--blue-700);
+  text-decoration: none;
+}
+.device-reports {
+  list-style: none;
+  margin: 0 0 15px;
+  padding: 0;
+}
+.device-reports li {
+  display: grid;
+  padding: 7px 0;
+}
+.planner-links {
+  flex-wrap: wrap;
+  gap: 10px;
+  font-weight: 600;
+}
+@media (max-width: 1090px) {
+  .mast-name,
+  .mast-initials {
+    display: none;
+  }
+  .queue-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .queue-tabs button {
+    min-height: 44px;
+  }
+  .week-days button {
+    padding: 12px;
+  }
+  .planner-body {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.6fr) minmax(295px, 1fr);
+  }
+  .queue .queue-row {
+    grid-template-columns: 62px minmax(0, 1fr) 15px;
+    gap: 5px 10px;
+    padding: 12px 15px;
+    font-size: 15px;
+  }
+  .queue-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .queue-row svg {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .mast nav {
+    gap: 8px;
+  }
+  .record-info {
+    padding: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .mast-inner {
+    flex-wrap: wrap;
+    padding: 0 16px;
+    gap: 0;
+  }
+  .mast-tools {
+    min-height: 64px;
+  }
+  .mast nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  .mast nav a {
+    min-height: 44px;
+  }
+  .week-head,
+  .queue-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .week-controls {
+    justify-content: flex-start;
+  }
+  .week-controls span {
+    margin-right: auto;
+  }
+  .week-days button {
+    overflow-wrap: anywhere;
+    text-align: center;
+    padding: 12px 4px;
+    font-size: 13px;
+  }
+  .week-days strong {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .queue-head input {
+    width: 100%;
+  }
+  .planner {
+    gap: 15px;
+  }
+  .week-head {
+    margin: 0 0 14px;
+  }
+}
+@media (max-width: 759px) {
+  .planner-body {
+    display: block;
+  }
+  .week-unit {
+    display: none;
+  }
+  .inline-details .record-panel {
+    border-radius: 0;
+    border: 0;
+    border-bottom: 2px solid var(--blue-600);
+  }
+  .queue-head {
+    padding: 16px 15px 6px;
+  }
+  .queue-head h2,
+  .record-info h3 {
+    font-size: 19px;
+  }
+  .queue-tabs {
+    padding: 0 8px;
+  }
+  .queue-tabs button {
+    font-size: 13px;
+  }
+  .week-days i {
+    margin: 6px 2px 9px;
+  }
+  .mast nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .mast nav a {
+    padding-inline: 2px;
+  }
+  .mast .brand__name {
+    font-size: 18px;
+  }
+  .mast .brand__mark {
+    width: 31px;
+    height: 31px;
+  }
+  .mast-tools {
+    gap: 0;
+  }
+  .mast-tools .demo-badge,
+  .mast-tools .live-badge {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding: 4px 6px;
+  }
+  .mast-tools button,
+  .mast-tools a {
+    min-width: 39px;
+  }
+  .mast-inner {
+    padding: 0 10px;
+  }
+  .mast .brand {
+    gap: 6px;
+  }
+  .week-head p {
+    font-size: 14px;
+  }
+  .queue-head input {
+    font-size: 16px;
+  }
+  .week-controls button {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 365px) {
+  .mast .brand__mark,
+  .mast-tools .demo-badge::before {
+    display: none;
+  }
+  .mast .brand__name {
+    font-size: 16px;
+  }
+  .mast-tools a,
+  .mast-tools button {
+    min-width: 36px;
+  }
+  .week-controls span {
+    font-size: 12px;
+  }
+  .queue-tabs button {
+    padding: 0;
+    font-size: 12px;
+  }
+}

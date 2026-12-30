@@ -1,11 +1,12 @@
+import { useVisits, useWeek } from '../../hooks/useWeek';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Clock, MapPin, UserCheck } from 'lucide-react';
-import { api } from '../../services';
-import { useQuery } from '../../hooks/useQuery';
+import { WeekStrip } from '../../components/Week';
+import { visit } from '../../utils/planner';
 import type { CalibrationRequest } from '../../types/api';
 import { formatDate, formatTimeRange, parseApiDate, todayIso } from '../../utils/format';
-import { Alert, Badge, Card, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui';
+import { Alert, Badge, Card, EmptyState, ErrorState, LoadingState } from '../../components/ui';
 import { RequestStatusBadge } from '../../components/domain';
 
 interface DayGroup {
@@ -27,18 +28,10 @@ function relativeDayLabel(dateString: string): { label: string; sublabel: string
 }
 
 export function SchedulePage() {
-  const today = todayIso();
-  const query = useQuery('schedule:upcoming', () =>
-    api.requests.list({ scheduled_from: today, per_page: 100 }),
-  );
-
+  const week = useWeek();
+  const query = useVisits(week.days);
   const groups = useMemo<DayGroup[]>(() => {
-    const visits = (query.data?.data ?? []).filter(
-      (request) =>
-        request.appointment &&
-        request.appointment.scheduled_date &&
-        request.appointment.status !== 'CANCELLED',
-    );
+    const visits = (query.data ?? []).filter(request => visit(request) && (!week.day || week.day === request.appointment?.scheduled_date));
     const byDate = new Map<string, CalibrationRequest[]>();
     for (const visit of visits) {
       const date = visit.appointment!.scheduled_date as string;
@@ -53,34 +46,22 @@ export function SchedulePage() {
         const { label, sublabel } = relativeDayLabel(date);
         return { date, label, sublabel, visits: sorted };
       });
-  }, [query.data]);
+  }, [query.data, week.day]);
 
   const unassignedCount = groups.reduce(
-    (total, group) => total + group.visits.filter((visit) => !visit.active_assignment).length,
+    (total, group) => total + group.visits.filter((visit) => !visit.active_assignment && visit.status === 'SCHEDULED').length,
     0,
   );
 
   return (
     <div className="page">
-      <PageHeader
-        title="Visit schedule"
-        subtitle="Upcoming calibration visits built from scheduled requests, grouped by day."
-        actions={
-          <Link to="/admin/requests?status=SCHEDULED" className="btn btn--secondary btn--md">
-            <CalendarDays size={16} aria-hidden="true" />
-            <span>All scheduled requests</span>
-          </Link>
-        }
-      />
-
-      <Alert tone="info">
-        This schedule is assembled from calibration requests with a visit date on or after today. The API does not expose
-        a separate appointments endpoint, so rescheduling is done from the request itself.
-      </Alert>
+      <WeekStrip week={week} title="Visit schedule" hint="Open a request to assign an engineer or change the visit."
+        dates={query.data?.map(r => visit(r)?.date ?? null)} />
+      <div className="planner-links"><Link to="/admin/requests?status=SCHEDULED">All scheduled requests</Link></div>
 
       {query.loading && !query.data ? (
         <Card>
-          <LoadingState label="Loading upcoming visits…" />
+          <LoadingState label="Loading visits…" />
         </Card>
       ) : query.error && !query.data ? (
         <Card>
@@ -90,7 +71,7 @@ export function SchedulePage() {
         <Card>
           <EmptyState
             icon={<CalendarDays size={22} aria-hidden="true" />}
-            title="No upcoming visits scheduled"
+            title="No visits scheduled for these dates"
             description="Acknowledge a request and schedule a visit date to add it to the calendar."
             action={
               <Link to="/admin/requests?status=UNDER_REVIEW" className="btn btn--primary btn--md">
@@ -102,7 +83,7 @@ export function SchedulePage() {
       ) : (
         <>
           {unassignedCount > 0 ? (
-            <Alert tone="warning" title={`${unassignedCount} upcoming visit${unassignedCount === 1 ? '' : 's'} without an engineer`}>
+            <Alert tone="warning" title={`${unassignedCount} visit${unassignedCount === 1 ? '' : 's'} without an engineer`}>
               Scheduled visits need a field engineer assigned before the engineer can start work.
             </Alert>
           ) : null}

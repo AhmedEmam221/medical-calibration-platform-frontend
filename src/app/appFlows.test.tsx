@@ -52,6 +52,8 @@ describe('staff sign-in screen', () => {
 
     await user.click(screen.getByRole('button', { name: /Sign in to workspace/ }));
 
+    expect(await screen.findByRole('heading', { name: 'Operations overview' })).toBeInTheDocument();
+    await user.click(screen.getByText('Operations metrics and recent activity'));
     expect(
       await screen.findByRole('heading', { name: 'Operations dashboard' }, { timeout: 5000 }),
     ).toBeInTheDocument();
@@ -162,5 +164,57 @@ describe('report editor', () => {
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Save & submit for review' })).toBeEnabled();
     expect((screen.getAllByLabelText(/Parameter name/)[0] as HTMLInputElement).value).toBe(originalParameter);
+  });
+});
+
+describe('calibration planner', () => {
+  it('combines search and status, resets empty results and carries the selected device into the form', async () => {
+    const user = userEvent.setup();
+    await seedSession('customer@demo.medcalibrate.test');
+    renderApp('/app');
+    const input = await screen.findByRole('searchbox', {name: 'Search equipment'});
+    await user.type(input, 'NCH-PM-0001');
+    expect(screen.getByRole('button', {name: 'All devices 1'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'ICU Bedside Monitor 01'})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: 'Overdue 0'}));
+    expect(screen.getByText('No devices found')).toBeInTheDocument();
+    expect(screen.queryByText('Request calibration')).not.toBeInTheDocument();
+    await user.click(screen.getByText('Clear filters'));
+    await user.click(screen.getByRole('button', {name: /NCH-PM-0001/}));
+    await user.click(screen.getByText('Request calibration'));
+    expect(await screen.findByRole('checkbox', {name: /ICU Bedside Monitor/})).toBeChecked();
+  });
+
+  it('changes weeks and shows the reports for both devices to operations', async () => {
+    const user = userEvent.setup();
+    await seedSession('admin@demo.medcalibrate.test');
+    renderApp('/admin');
+    const first = (await screen.findByRole('group', {name:'Scheduled visits'})).firstElementChild?.getAttribute('aria-label');
+    if (new Date().getDay() !== 0 && new Date().getDay() < 6) {
+      await user.click(screen.getByRole('button', {name: 'Previous week'}));
+    }
+    await user.click(await screen.findByRole('button', {name: /CR-.*00010/}));
+    const panel = within(screen.getByRole('region', {name:'Selected equipment'}));
+    expect(panel.getByText('12-Lead ECG Cart ECG-12')).toBeInTheDocument();
+    expect(panel.getAllByRole('link', {name: /Certificate issued/i})).toHaveLength(2);
+    await user.click(screen.getByRole('button', {name:'Next week'}));
+    await user.click(screen.getByRole('button', {name:'Today'}));
+    expect(screen.getByRole('group', {name:'Scheduled visits'}).firstElementChild?.getAttribute('aria-label')?.split(',')[0])
+      .toBe(first?.split(',')[0]);
+  });
+
+  it('redirects customers away from the schedule and clears equipment when the organization changes', async () => {
+    const user = userEvent.setup();
+    await seedSession('customer@demo.medcalibrate.test');
+    renderApp('/admin/schedule');
+    expect(await screen.findByRole('heading', {name: 'Nile Care Hospital'})).toBeInTheDocument();
+    expect(screen.queryByText('Visit schedule')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: 'Sign out'}));
+    await user.click(await screen.findByRole('button', {name: /Tarek Shawky/}));
+    await user.click(screen.getByRole('button', {name: /Sign in to portal/}));
+    expect(await screen.findByRole('heading', {name: 'Delta Diagnostics Center'})).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox')).toBeInTheDocument();
+    expect(screen.queryByText(/NCH-PM-0001/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nile Care Hospital/)).not.toBeInTheDocument();
   });
 });

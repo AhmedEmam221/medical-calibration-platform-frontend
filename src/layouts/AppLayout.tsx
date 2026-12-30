@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -57,7 +57,18 @@ function staffNav(role: Role, base: '/admin'): NavSection[] {
   switch (role) {
     case 'admin':
       return [
-        { title: 'Operations', items: [{ to: base, label: 'Dashboard', icon: LayoutDashboard, end: true }, requests, schedule, reviews, reports, certificates, tasks] },
+        {
+          title: 'Operations',
+          items: [
+            { to: base, label: 'Dashboard', icon: LayoutDashboard, end: true },
+            requests,
+            schedule,
+            reviews,
+            reports,
+            certificates,
+            tasks,
+          ],
+        },
         { title: 'Manage', items: [customers, equipment, notifications, audit] },
       ];
     case 'customer_service':
@@ -73,7 +84,16 @@ function staffNav(role: Role, base: '/admin'): NavSection[] {
       ];
     case 'field_engineer':
       return [
-        { title: 'Field work', items: [{ to: base, label: 'Overview', icon: Gauge, end: true }, { to: `${base}/tasks`, label: 'My tasks', icon: Wrench }, { to: `${base}/equipment`, label: 'My equipment', icon: Stethoscope }, certificates, notifications] },
+        {
+          title: 'Field work',
+          items: [
+            { to: base, label: 'Overview', icon: Gauge, end: true },
+            { to: `${base}/tasks`, label: 'My tasks', icon: Wrench },
+            { to: `${base}/equipment`, label: 'My equipment', icon: Stethoscope },
+            certificates,
+            notifications,
+          ],
+        },
       ];
     default:
       return [{ items: [requests, notifications] }];
@@ -105,7 +125,7 @@ export function AppLayout({ area }: { area: 'staff' | 'customer' }) {
   const toast = useToast();
   const location = useLocation();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const [bellTick, setBellTick] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -125,7 +145,7 @@ export function AppLayout({ area }: { area: 'staff' | 'customer' }) {
   const notificationsPath = `${base}/notifications`;
 
   useEffect(() => {
-    setSidebarOpen(false);
+    if (menu.current?.open) menu.current.close();
   }, [location.pathname]);
 
   useEffect(() => {
@@ -138,9 +158,8 @@ export function AppLayout({ area }: { area: 'staff' | 'customer' }) {
     document.title = `${activeItem?.label ?? 'MedCalibrate'} · MedCalibrate`;
   }, [activeItem]);
 
-  const unread = useQuery(
-    user ? `unread:${user.id}:${bellTick}:${location.pathname}` : null,
-    () => api.notifications.list({ per_page: 1, unread: true }),
+  const unread = useQuery(user ? `unread:${user.id}:${bellTick}:${location.pathname}` : null, () =>
+    api.notifications.list({ per_page: 1, unread: true }),
   );
   const unreadCount = unread.data?.meta.unread_count ?? 0;
 
@@ -159,23 +178,21 @@ export function AppLayout({ area }: { area: 'staff' | 'customer' }) {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        <div className="sidebar__brand">
-          <Link to={base} className="brand brand--light">
-            <span className="brand__mark" aria-hidden="true">
-              <Activity size={20} />
-            </span>
-            <span className="brand__text">
-              <span className="brand__name">MedCalibrate</span>
-              <span className="brand__sub">{area === 'staff' ? 'Operations workspace' : 'Customer portal'}</span>
-            </span>
-          </Link>
-          <button type="button" className="icon-btn icon-btn--dark sidebar__close" onClick={() => setSidebarOpen(false)} aria-label="Close navigation">
-            <X size={18} aria-hidden="true" />
+      <dialog className="site-menu" ref={menu} aria-label="Navigation">
+        <div className="menu-title">
+          <strong>
+            {user.name} / {ROLE_LABELS[user.role]}
+          </strong>
+          <button className="icon-btn" onClick={() => menu.current?.close()} aria-label="Close navigation">
+            <X size={19} />
           </button>
         </div>
-
-        <nav className="sidebar__nav">
+        <p>{user.organization?.name}</p>
+        <nav
+          onClick={(e) => {
+            if ((e.target as Element).closest('a')) menu.current?.close();
+          }}
+        >
           {sections.map((section, index) => (
             <div key={section.title ?? index} className="nav-section">
               {section.title ? <div className="nav-section__title">{section.title}</div> : null}
@@ -199,71 +216,49 @@ export function AppLayout({ area }: { area: 'staff' | 'customer' }) {
             </div>
           ))}
         </nav>
-
-        <div className="sidebar__foot">
-          <div className="sidebar__mode">
-            {DEMO_MODE ? <DemoModeBadge /> : <LiveModeBadge />}
-            <span>{DEMO_MODE ? 'In-browser sample data — no API calls' : 'Connected to the Laravel API'}</span>
-          </div>
-          <div className="sidebar__org">
-            <div className="sidebar__org-label">Signed in as</div>
-            <div className="sidebar__org-name">{user.organization?.name ?? 'MedCalibrate platform'}</div>
-            <div className="sidebar__org-role">{ROLE_LABELS[user.role]}</div>
-          </div>
-        </div>
-      </aside>
-
-      {sidebarOpen ? (
-        <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />
-      ) : null}
-
-      <div className="main">
-        <header className="topbar">
-          <div className="topbar__left">
-            <button type="button" className="icon-btn topbar__menu" onClick={() => setSidebarOpen(true)} aria-label="Open navigation">
-              <Menu size={20} aria-hidden="true" />
-            </button>
-            <div>
-              <div className="topbar__title">{activeItem?.label ?? 'MedCalibrate'}</div>
-              <div className="topbar__sub">
-                {area === 'staff' ? 'Calibration operations workspace' : user.organization?.name ?? 'Customer portal'}
-              </div>
-            </div>
-          </div>
-
-          <div className="topbar__right">
-            <span className="topbar__mode" aria-hidden="true">
-              <LiveModeBadge />
-              <DemoModeBadge />
+      </dialog>
+      <header className="mast">
+        <div className="mast-inner">
+          <Link to={base} className="brand brand--light">
+            <span className="brand__mark">
+              <Activity aria-hidden="true" />
             </span>
+            <span className="brand__name">MedCalibrate</span>
+          </Link>
+          <nav aria-label="Shortcuts">
+            {allItems.slice(0, 3).map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end}>
+                {item.label === 'Dashboard'
+                  ? 'Operations'
+                  : item.label.replace('Calibration requests', 'Requests')}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mast-tools">
+            {DEMO_MODE ? <DemoModeBadge /> : <LiveModeBadge />}
             <Link
               to={notificationsPath}
-              className="icon-btn topbar__bell"
-              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+              aria-label={unreadCount ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications'}
             >
-              <Bell size={18} aria-hidden="true" />
-              {unreadCount > 0 ? <span className="topbar__bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span> : null}
+              <Bell size={19} />
+              {unreadCount > 0 && <b>{unreadCount > 9 ? '9+' : unreadCount}</b>}
             </Link>
-            <div className="topbar__user">
-              <span className="avatar" aria-hidden="true">
-                {initials(user.name)}
-              </span>
-              <span className="topbar__user-text">
-                <span className="topbar__user-name">{user.name}</span>
-                <span className="topbar__user-role">{ROLE_LABELS[user.role]}</span>
-              </span>
-            </div>
-            <button type="button" className="btn btn--ghost btn--sm topbar__logout" onClick={handleLogout} disabled={loggingOut}>
-              <LogOut size={16} aria-hidden="true" />
-              <span className="topbar__logout-label">{loggingOut ? 'Signing out…' : 'Sign out'}</span>
+            <span className="mast-name">{user.name}</span>
+            <span className="mast-initials" aria-hidden="true">
+              {initials(user.name)}
+            </span>
+            <button onClick={handleLogout} disabled={loggingOut} aria-label="Sign out" title="Sign out">
+              <LogOut size={18} />
+            </button>
+            <button aria-label="Open navigation" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+              <Menu size={22} />
             </button>
           </div>
-        </header>
-
-        <main className="content">
-          <Outlet />
-        </main>
-      </div>
+        </div>
+      </header>
+      <main className="content" key={user.id}>
+        <Outlet />
+      </main>
     </div>
   );
 }

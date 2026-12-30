@@ -1,5 +1,6 @@
+import { allPages } from '../../utils/planner';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarClock, CheckCircle2, Send } from 'lucide-react';
 import { useAuth } from '../../app/auth';
 import { useToast } from '../../app/toast';
@@ -35,8 +36,10 @@ export function RequestFormPage() {
   const base = baseForRole(role);
 
   const [organizationId, setOrganizationId] = useState('');
-  const [branchId, setBranchId] = useState('');
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const { state } = useLocation();
+  const prefill = isStaff ? null : state;
+  const [branchId, setBranchId] = useState(String(prefill?.branch ?? ''));
+  const [selectedIds, setSelectedIds] = useState<number[]>(prefill?.equipment ? [prefill.equipment] : []);
   const [priority, setPriority] = useState<Priority>('NORMAL');
   const [description, setDescription] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -50,16 +53,16 @@ export function RequestFormPage() {
   const branches = useQuery(
     isStaff ? (organizationId ? `request-form:branches:${organizationId}` : null) : 'request-form:branches:own',
     () =>
-      api.branches.list({
+      allPages(page => api.branches.list({ page,
         organization_id: isStaff ? Number(organizationId) : undefined,
         is_active: true,
         per_page: 100,
-      }),
+      })),
   );
 
   // Default to the only branch when there is no choice to make.
   useEffect(() => {
-    const list = branches.data?.data;
+    const list = branches.data;
     if (!list) return;
     if (list.length === 1) {
       setBranchId(String(list[0].id));
@@ -69,16 +72,16 @@ export function RequestFormPage() {
     }
   }, [branches.data, branchId]);
 
-  const branchOptions = useMemo(() => branches.data?.data ?? [], [branches.data]);
+  const branchOptions = useMemo(() => branches.data ?? [], [branches.data]);
 
   const equipment = useQuery(
     branchId ? `request-form:equipment:${branchId}` : null,
-    () => api.equipment.list({ branch_id: Number(branchId), per_page: 100 }),
+    () => allPages(page => api.equipment.list({ branch_id: Number(branchId), per_page: 100, page })),
   );
 
   // Drop selections that are no longer part of the selected branch.
   useEffect(() => {
-    const list = equipment.data?.data;
+    const list = equipment.data;
     if (!list) return;
     setSelectedIds((current) => current.filter((id) => list.some((item) => item.id === id && item.equipment_operational_status !== 'retired')));
   }, [equipment.data]);
@@ -109,7 +112,10 @@ export function RequestFormPage() {
     const clientErrors: Record<string, string[]> = {};
     if (isStaff && !organizationId) clientErrors.organization_id = ['Select the customer organization.'];
     if (!branchId) clientErrors.branch_id = ['Select the branch where the equipment is located.'];
-    if (selectedIds.length === 0) clientErrors.equipment_ids = ['Select at least one device to calibrate.'];
+    const validSelection = selectedIds.every(id => equipment.data?.some(item =>
+      item.id === id && item.equipment_operational_status !== 'retired' && item.branch_id === Number(branchId),
+    ));
+    if (!selectedIds.length || !validSelection) clientErrors.equipment_ids = ['Select at least one device to calibrate.'];
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
       return;
@@ -258,14 +264,14 @@ export function RequestFormPage() {
               <LoadingState label="Loading equipment…" />
             ) : equipment.error && !equipment.data ? (
               <ErrorState error={equipment.error} onRetry={equipment.reload} title="Could not load equipment" />
-            ) : (equipment.data?.data.length ?? 0) === 0 ? (
+            ) : !equipment.data?.length ? (
               <EmptyState
                 title="No equipment at this branch"
                 description="Ask your MedCalibrate coordinator to register the devices for this branch first."
               />
             ) : (
               <div className="equipment-picker" role="group" aria-label="Equipment to calibrate">
-                {equipment.data?.data.map((item) => {
+                {equipment.data.map((item) => {
                   const retired = item.equipment_operational_status === 'retired';
                   const checked = selectedIds.includes(item.id);
                   return (

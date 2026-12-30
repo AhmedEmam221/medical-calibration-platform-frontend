@@ -185,7 +185,7 @@ logs.
 | Route | Screen | Roles / notes |
 |---|---|---|
 | `/admin/login` | Staff sign in | Public; demo accounts panel only in demo mode |
-| `/admin` | Overview dashboard | Admins see the Operations dashboard (`/dashboard/admin`); field engineers see Engineer Overview (`/dashboard/engineer`); other staff land here and use role-appropriate navigation |
+| `/admin` | Overview dashboard | Admins see the weekly visit queue and expandable metrics. Engineers see Engineer Overview. Operations staff and reviewers land on their respective queues |
 | `/admin/requests` | Calibration requests list | All staff (engineers see assigned requests) |
 | `/admin/requests/new` | New request | Admin / customer service |
 | `/admin/requests/:id` | Request detail | Acknowledge, schedule, assign engineer, cancel, start task, timeline, reports/certificates, permissions from API |
@@ -208,7 +208,7 @@ logs.
 | Route | Screen |
 |---|---|
 | `/login` | Customer sign in (demo accounts panel only in demo mode) |
-| `/app` | Customer dashboard: KPIs, recent requests/certificates, upcoming appointments/calibrations |
+| `/app` | Search devices by name or serial, filter by due date, request calibration and view history. Expand the summary for visits, requests and certificates |
 | `/app/branches` | Own branches |
 | `/app/equipment`, `/app/equipment/:id` | Own equipment, calibration history, documents (download only) |
 | `/app/requests`, `/app/requests/new`, `/app/requests/:id` | Own requests; create new request; cancel while `NEW`/`UNDER_REVIEW`; track timeline |
@@ -216,9 +216,14 @@ logs.
 | `/app/certificates`, `/app/certificates/:id` | Own certificates and download |
 | `/app/notifications` | Own notifications |
 
-Responsive layout: sidebar navigation collapses to a drawer below 960px; tables switch to
-stacked cards on small screens; focus states, reduced-motion support and semantic labels are
-included.
+The navigation menu contains all permitted routes. The header offers three shortcuts.
+Below 760 px, selected records expand in the list. Back to list returns focus to the record.
+
+The staff queue covers dated visits in the displayed Monday–Sunday week. Open all
+requests to see unscheduled work. On the customer overview, Today restores the full
+equipment list including overdue devices. Other weeks show devices due in that week.
+Day counts cover the full dataset for each date. Status counts reflect the selected
+date range and search. A multi-device request can have reports in different review queues.
 
 ---
 
@@ -275,7 +280,7 @@ Current status:
 
 - `npm run typecheck` — clean
 - `npm run lint` — 0 errors, 0 warnings
-- `npm test` — 3 files, 47 tests passing:
+- `npm test` — 4 files, 54 tests passing:
   - `src/services/apiClient.test.ts` (22): query serialization, bearer header, JSON/FormData
     bodies, envelope + error mapping, field errors, 401 session clearing (and exceptions), network
     and timeout errors, authenticated download + filename parsing.
@@ -284,11 +289,12 @@ Current status:
     scoping; workflow rules (review claim/conflict, separation of duties, certificate issuance,
     returned-report revision, idempotency/stale/lock guards, report creation validation); full
     customer-request → certificate end-to-end flow.
-  - `src/app/appFlows.test.tsx` (4): staff login via demo account (no password stored), bad
+  - `src/app/appFlows.test.tsx` (7): staff login via demo account (no password stored), bad
     password error, technical review return requiring comments, report editor validation then
-    save.
+    save, planner filtering, report selection, customer guards and switching accounts.
+  - `src/utils/planner.test.ts` (4) covers calendar boundaries, due dates, visit scope and pagination.
 - `npm run build` — succeeds (Vite reports a >500 kB chunk-size advisory; the app is a single
-  bundle of ~538 kB / 142 kB gzip. A future improvement is route-level code splitting).
+  bundle of ~550 kB / 147 kB gzip. A future improvement is route-level code splitting).
 
 Tests run with `VITE_DEMO_MODE=true` and `VITE_API_BASE_URL=http://api.test/api/v1` configured in
 `vite.config.ts` so component tests use the seeded in-memory demo gateway and `apiClient` tests

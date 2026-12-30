@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Award,
   CalendarClock,
@@ -188,7 +188,8 @@ export function EquipmentDetailPage({ portal }: { portal: 'staff' | 'customer' }
   const base = baseForRole(role);
   const toast = useToast();
   const canManage = portal === 'staff' && canManageCatalog(role);
-  const [tab, setTab] = useState<'overview' | 'history' | 'documents'>('overview');
+  const { hash } = useLocation();
+  const [tab, setTab] = useState<'overview' | 'history' | 'documents'>(hash === '#history' ? 'history' : 'overview');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<EquipmentDocument | null>(null);
   const deleting = usePending();
