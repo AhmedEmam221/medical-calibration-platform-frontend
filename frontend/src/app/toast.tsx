@@ -18,6 +18,7 @@ interface ToastItem {
 }
 
 interface ToastContextValue {
+  clear: () => void;
   push: (message: string, tone?: ToastTone) => void;
   success: (message: string) => void;
   error: (message: string) => void;
@@ -46,6 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ToastContextValue>(
     () => ({
+      clear: () => setToasts([]),
       push,
       success: (message) => push(message, 'success'),
       error: (message) => push(message, 'error'),

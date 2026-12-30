@@ -70,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Any 401 from the API client (expired/revoked token) clears the session.
   useEffect(() => {
     const onUnauthorized = () => {
+      toast.clear();
       clearStoredSession();
       setUser(null);
       toast.error('Your session has expired or was revoked. Please sign in again.');
@@ -81,9 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (payload: LoginPayload) => {
     const result = await api.auth.login(payload);
     setStoredSession(result.token, result.user);
+    toast.clear();
     setUser(result.user);
     return result.user;
-  }, []);
+  }, [toast]);
 
   const logout = useCallback(async () => {
     try {
@@ -92,10 +94,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Even if the server cannot be reached, discard the local session.
       // The token expires server-side on its own; the client never keeps it.
     } finally {
+      toast.clear();
       clearStoredSession();
       setUser(null);
     }
-  }, []);
+  }, [toast]);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, initializing, login, logout }),

@@ -56,20 +56,12 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>) {
 /** Tracks a pending mutation and exposes a stable runner. */
 export function usePending() {
   const [pending, setPending] = useState<string | null>(null);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
-
   const run = useCallback(async <T,>(label: string, action: () => Promise<T>): Promise<T> => {
     setPending(label);
     try {
       return await action();
     } finally {
-      if (mounted.current) setPending(null);
+      setPending(null);
     }
   }, []);
 

@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -12,11 +13,13 @@ import { ToastProvider } from './toast';
 function renderApp(initialPath: string) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
-      <ToastProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </ToastProvider>
+      <StrictMode>
+        <ToastProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </ToastProvider>
+      </StrictMode>
     </MemoryRouter>,
   );
 }
@@ -59,6 +62,11 @@ describe('staff sign-in screen', () => {
       const key = sessionStorage.key(index) as string;
       expect(sessionStorage.getItem(key)).not.toContain(DEMO_PASSWORD);
     }
+
+    expect(screen.getByText(/Welcome back, Omar/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText('You have been signed out.')).toBeInTheDocument();
+    expect(screen.queryByText(/Welcome back, Omar/)).not.toBeInTheDocument();
   });
 
   it('shows a clear error and keeps the user signed out when the password is wrong', async () => {
@@ -151,6 +159,8 @@ describe('report editor', () => {
       expect(screen.queryByText('Please fix the highlighted fields before continuing.')).not.toBeInTheDocument();
       expect(screen.queryByText('Parameter name is required.')).not.toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Save & submit for review' })).toBeEnabled();
     expect((screen.getAllByLabelText(/Parameter name/)[0] as HTMLInputElement).value).toBe(originalParameter);
   });
 });

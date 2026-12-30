@@ -30,7 +30,7 @@ walkthrough without a backend.
 
 ```bash
 cd frontend
-npm install
+npm ci
 cp .env.example .env       # optional; defaults work for local development
 npm run dev                # http://localhost:5173
 ```
@@ -152,13 +152,16 @@ exists in fixtures and can sign in; it is intentionally not listed in the demo-a
 
 ### Guided demo walkthrough
 
+Keep the same tab open. Sign out and use the links on the sign-in screens to switch portals.
+Reloading or entering a new URL in the address bar resets the in-memory demo records.
+
 1. **Customer** (`customer@demo.medcalibrate.test`, `/login`) → **Calibration requests → New request**
    → select a branch and equipment → submit. The request starts in `NEW`.
 2. **Operations** (`ops@demo.medcalibrate.test`, `/admin/login`) → open the request → **Acknowledge**
    (`UNDER_REVIEW`) → **Schedule** a future visit (`SCHEDULED`) → **Assign engineer** (Karim Nabil).
-3. **Engineer** (`engineer@demo.medcalibrate.test`) → **Field tasks** → open the task → **Start work**
+3. **Engineer** (`engineer@demo.medcalibrate.test`) → **Field tasks** → open the task → **Start field work**
    (`IN_PROGRESS`) → create a report for the equipment → fill measurements → **Save draft** →
-   **Submit report** (`REPORT_SUBMITTED`). This web workspace stands in for the Flutter field app.
+   **Save & submit for review** (`REPORT_SUBMITTED`). This web workspace stands in for the Flutter field app.
 4. **Technical reviewer** (`reviewer@demo.medcalibrate.test`) → **Review queue** → open the report →
    **Start technical review** → **Approve** or **Return for correction** (comments required).
 5. **Final approver** (`approver@demo.medcalibrate.test`) → **Review queue** → open the technically
