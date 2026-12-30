@@ -8,7 +8,7 @@ import { useQuery } from '../../hooks/useQuery';
 import type { EquipmentPayload, EquipmentStatus } from '../../types/api';
 import { EQUIPMENT_STATUSES, STAFF_ROLES } from '../../types/api';
 import { EQUIPMENT_STATUS_META } from '../../utils/status';
-import { formatDate, todayIso } from '../../utils/format';
+import { formatDate, validationToday } from '../../utils/format';
 import { canManageCatalog } from '../../utils/links';
 import {
   Alert,
@@ -145,7 +145,7 @@ export function EquipmentFormPage() {
     if (!Number.isInteger(interval) || interval < 1 || interval > 120) {
       clientErrors.calibration_interval_months = ['Enter a whole number of months between 1 and 120.'];
     }
-    if (form.last_calibration_date && form.last_calibration_date > todayIso()) {
+    if (form.last_calibration_date && form.last_calibration_date > validationToday()) {
       clientErrors.last_calibration_date = ['Last calibration date cannot be in the future.'];
     }
     if (
@@ -453,7 +453,7 @@ export function EquipmentFormPage() {
                 <TextInput
                   id="equipment-last"
                   type="date"
-                  max={todayIso()}
+                  max={validationToday()}
                   value={form.last_calibration_date}
                   invalid={Boolean(errors.last_calibration_date)}
                   onChange={(event) => set('last_calibration_date', event.target.value)}

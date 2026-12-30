@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../../config';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CalendarClock, Info, Plus, RotateCcw, Save, Send, Trash2 } from 'lucide-react';
@@ -14,7 +15,7 @@ import type {
 } from '../../types/api';
 import { REPORT_RESULTS } from '../../types/api';
 import { REPORT_RESULT_META } from '../../utils/status';
-import { addMonths, formatDate, todayIso } from '../../utils/format';
+import { addMonths, formatDate, validationToday } from '../../utils/format';
 import {
   Alert,
   Button,
@@ -98,7 +99,7 @@ function blankStandard(): StandardRow {
   return { key: nextRowKey('s'), name: '', certificate_number: '', valid_until: '' };
 }
 
-function emptyForm(calibrationDate = todayIso(), nextDue = ''): FormState {
+function emptyForm(calibrationDate = validationToday(), nextDue = ''): FormState {
   return {
     calibration_date: calibrationDate,
     next_due_date: nextDue,
@@ -215,7 +216,7 @@ function validateForm(form: FormState): {
   const top: Record<string, string[]> = {};
   const measurementErrors: Record<string, RowIssues> = {};
   const standardErrors: Record<string, RowIssues> = {};
-  const today = todayIso();
+  const today = validationToday();
 
   if (!form.calibration_date) top.calibration_date = ['Calibration date is required.'];
   else if (form.calibration_date > today) top.calibration_date = ['Calibration date cannot be in the future.'];
@@ -348,7 +349,7 @@ export function ReportEditorPage() {
     }
     if (createQuery.loading || !createQuery.data) return;
     const item = createQuery.data.items.find((entry) => entry.equipment_id === equipmentId);
-    const calibrationDate = todayIso();
+    const calibrationDate = validationToday();
     const interval = item?.equipment?.calibration_interval_months ?? 12;
     setForm(emptyForm(calibrationDate, addMonths(calibrationDate, interval)));
     initializedRef.current = true;
@@ -895,12 +896,12 @@ function EditorView({
                 htmlFor="report-calibration-date"
                 required
                 error={topErrors.calibration_date}
-                hint="Cannot be in the future."
+                hint={DEMO_MODE ? 'Cannot be in the future.' : 'Use today or earlier in UTC.'}
               >
                 <TextInput
                   id="report-calibration-date"
                   type="date"
-                  max={todayIso()}
+                  max={validationToday()}
                   value={form.calibration_date}
                   invalid={Boolean(topErrors.calibration_date)}
                   onChange={(event) => setTop({ calibration_date: event.target.value })}

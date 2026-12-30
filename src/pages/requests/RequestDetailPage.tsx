@@ -13,7 +13,7 @@ import { useToast } from '../../app/toast';
 import { api, getErrorMessage, isApiError } from '../../services';
 import { usePending, useQuery } from '../../hooks/useQuery';
 import type { CalibrationRequest, CertificateSummary, RequestReportSummary } from '../../types/api';
-import { formatDate, formatDateTime, formatTimeRange, todayIso } from '../../utils/format';
+import { formatDate, formatDateTime, formatTimeRange, validationToday } from '../../utils/format';
 import {
   CANCELLABLE_BY_CUSTOMER,
   CANCELLABLE_BY_STAFF,
@@ -83,7 +83,7 @@ function ScheduleModal({
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const pending = usePending();
-  const today = todayIso();
+  const today = validationToday();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

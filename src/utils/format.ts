@@ -1,3 +1,5 @@
+import { DEMO_MODE } from '../config';
+
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Parses API dates without letting date-only strings shift a day in negative UTC offsets. */
@@ -96,6 +98,11 @@ export function formatNumber(value: number | string | null | undefined, fallback
   const number = typeof value === 'number' ? value : Number(value);
   if (Number.isNaN(number)) return String(value);
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(number);
+}
+
+/** Laravel validates date limits in UTC. The in-memory gateway uses local dates. */
+export function validationToday(demo = DEMO_MODE): string {
+  return demo ? todayIso() : new Date().toISOString().slice(0, 10);
 }
 
 export function todayIso(): string {
