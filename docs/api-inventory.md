@@ -3,7 +3,7 @@
 Source of truth: `backend/routes/api.php`, controllers in `backend/app/Http/Controllers/Api/V1`,
 form requests in `backend/app/Http/Requests`, policies in `backend/app/Policies`, and services in
 `backend/app/Services`. TypeScript mirrors of every request/response shape live in
-`frontend/src/types/api.ts`; the gateway contract is `frontend/src/services/gateway.ts`.
+`src/types/api.ts`; the gateway contract is `src/services/gateway.ts`.
 
 - **Base URL:** `/api/v1` (e.g. `http://localhost:8000/api/v1`). 52 route rules, 57 HTTP method
   entries because five routes accept both `PUT` and `PATCH`.

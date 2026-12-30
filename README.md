@@ -28,8 +28,9 @@ walkthrough without a backend.
 
 ## Quick start
 
+Run these commands from the repository root, alongside `package.json`.
+
 ```bash
-cd frontend
 npm ci
 cp .env.example .env       # optional; defaults work for local development
 npm run dev                # http://localhost:5173

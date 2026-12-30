@@ -2,7 +2,7 @@
 
 ## Changes
 
-The Vite app now lives entirely under `frontend/`. Run npm commands there.
+The Vite app lives at the repository root. Run npm commands there.
 `src/hooks/useQuery.ts` clears pending actions on settlement. The old mount flag
 stayed false after Strict Mode replayed effect cleanup, leaving the draft editor
 disabled. `src/app/auth.tsx` and `toast.tsx` clear prior messages at session changes.
