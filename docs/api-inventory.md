@@ -199,11 +199,17 @@ Always scoped to the authenticated user (policy: `user_id === auth id`).
 |---|---|---|---|---|---|---|
 | 52 | `GET /audit-logs` | Platform audit trail, newest first | `role:admin` + `AuditLogPolicy::viewAny` (admin only); all other roles `403` | Query: `action` (exact or prefix with trailing `*`, e.g. `report.*`), `user_id`, `auditable_type` (short model name or FQCN), `auditable_id`, `date_from`, `date_to`, `search` (description ≤100), `page`, `per_page` (default 20) | Paginated `AuditLog` (`action`, `description`, `user`, `auditable_type`, `auditable_id`, `old_values`, `new_values`, `ip_address`, `user_agent`, `created_at`) | **LIVE** (admin: 78 total at check time; engineer `403`), **BT** |
 
+## 11. Engineer directory
+
+| # | Method & path | Purpose | Access | Payload | Response / errors | Verified |
+|---|---|---|---|---|---|---|
+| 53 | `GET /engineers` | List field engineers for assignment | `admin`, `customer_service` (`UserPolicy::viewAny`); other roles `403` | Query: `is_active` (bool), `search` (name/email/phone ≤100), `page`, `per_page` | Paginated `UserResource` (`field_engineer` only), ordered by name then id | Demo gateway tests |
+
 ---
 
 ## Frontend coverage
 
-All 52 endpoints are implemented in `src/services/liveGateway.ts` and exposed through the single
+All 53 endpoints are implemented in `src/services/liveGateway.ts` and exposed through the single
 `ApiGateway` interface (`src/services/gateway.ts`). Screens import `api` from `src/services`, never
 `fetch` directly. Every endpoint has a mirrored demo implementation in `src/mocks/mockGateway.ts`
 that is used **only** when `VITE_DEMO_MODE=true`; no silent fallback exists.
@@ -225,7 +231,6 @@ Screens by endpoint group:
 
 | Gap in backend | Frontend behaviour in live mode | Demo-mode handling |
 |---|---|---|
-| No engineer directory endpoint (`GET /engineers` or similar) | Assign-engineer form asks for a numeric engineer **user ID** with helper text; staff must know the ID. | Demo fixtures list named engineers (Karim Nabil id 3, Youssef Adel id 4) as selectable options. |
 | No appointments list/show endpoint | `SchedulePage` builds the schedule from `GET /calibration-requests` (`scheduled_from`/`scheduled_to`); scheduling is done through `POST /calibration-requests/{id}/schedule`. | Same approach against in-memory data. |
 | No public certificate verification endpoint | No QR code or public verification link; the UI shows the verification code as text only and states that verification is not publicly available. | Same; demo certificate downloads are clearly labelled sample HTML files (`*-DEMO.html`) — not PDFs and not legally valid. |
 | No Flutter field app in this repo / no report endpoint used by Flutter | Engineers use the React web workspace (`/admin/tasks`, `/admin/reports/:id/edit`) to create/update/submit reports. | Same screens; demo mode stands in for the Flutter flow. |

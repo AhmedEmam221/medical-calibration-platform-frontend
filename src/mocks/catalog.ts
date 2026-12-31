@@ -4,6 +4,7 @@ import type {
   Branch,
   BranchFilters,
   BranchPayload,
+  EngineerFilters,
   Equipment,
   EquipmentCategory,
   EquipmentCategoryPayload,
@@ -17,6 +18,7 @@ import type {
   OrganizationPayload,
   OrganizationType,
   PaginatedResult,
+  User,
 } from '../types/api';
 import { EQUIPMENT_DOCUMENT_TYPES, EQUIPMENT_STATUSES, PRIORITIES } from '../types/api';
 import {
@@ -42,6 +44,7 @@ import {
   presentOrganization,
   presentReport,
   presentRequest,
+  presentUser,
 } from './presenters';
 
 const ORG_TYPES: OrganizationType[] = ['calibration_company', 'customer'];
@@ -81,6 +84,37 @@ function engineerBranchIds(store: MockStore, engineerId: number): Set<number> {
   const ids = new Set<number>();
   for (const request of engineerAssignedRequests(store, engineerId)) ids.add(request.branch_id);
   return ids;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Engineer directory                                                          */
+/* -------------------------------------------------------------------------- */
+
+export function listEngineers(
+  store: MockStore,
+  actor: UserRow,
+  filters: EngineerFilters = {},
+): PaginatedResult<User> {
+  if (!canManageCatalog(actor)) forbidden('This action is unauthorized.');
+  if (filters.is_active !== undefined && typeof filters.is_active !== 'boolean') {
+    validationError({ is_active: ['The is active field must be true or false.'] });
+  }
+  if (filters.search !== undefined) {
+    if (typeof filters.search !== 'string') validationError({ search: ['The search field must be a string.'] });
+    if (filters.search.length > 100) validationError({ search: ['The search may not be greater than 100 characters.'] });
+  }
+  let rows = store.users.filter((user) => user.role === 'field_engineer');
+  if (filters.is_active === true || filters.is_active === false) {
+    rows = rows.filter((user) => user.is_active === filters.is_active);
+  }
+  const search = filters.search?.trim().toLowerCase();
+  if (search) {
+    rows = rows.filter((user) =>
+      [user.name, user.email, user.phone].some((value) => (value ?? '').toLowerCase().includes(search)),
+    );
+  }
+  rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+  return paginate(rows.map((row) => presentUser(row)), filters.page, filters.per_page);
 }
 
 /* -------------------------------------------------------------------------- */

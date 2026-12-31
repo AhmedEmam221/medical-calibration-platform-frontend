@@ -30,6 +30,7 @@ import {
   listBranches,
   listCategories,
   listDocuments,
+  listEngineers,
   listEquipment,
   listOrganizations,
   updateBranch,
@@ -119,6 +120,12 @@ export function createMockGateway(store: MockStore): ApiGateway {
       },
       async engineer() {
         return mockEngineerDashboard(store, actor());
+      },
+    },
+
+    engineers: {
+      async list(filters) {
+        return listEngineers(store, actor(), filters);
       },
     },
 

@@ -120,6 +120,11 @@ export interface ListParams {
   per_page?: number;
 }
 
+export interface EngineerFilters extends ListParams {
+  is_active?: boolean;
+  search?: string;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Auth & users                                                               */
 /* -------------------------------------------------------------------------- */

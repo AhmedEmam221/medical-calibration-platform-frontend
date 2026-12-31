@@ -71,6 +71,13 @@ export const liveGateway: ApiGateway = {
     },
   },
 
+  engineers: {
+    async list(filters) {
+      const result = await apiRequest<User[]>('/engineers', { query: toQuery(filters) });
+      return result as unknown as PaginatedResult<User>;
+    },
+  },
+
   organizations: {
     async list(filters) {
       const result = await apiRequest<Organization[]>('/organizations', { query: toQuery(filters) });

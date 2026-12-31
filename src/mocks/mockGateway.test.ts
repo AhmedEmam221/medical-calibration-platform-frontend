@@ -500,6 +500,36 @@ describe('field engineer scoping', () => {
   });
 });
 
+describe('engineer directory', () => {
+  it('lists active field engineers for admin and customer service with filters and pagination', async () => {
+    for (const email of [EMAIL.admin, EMAIL.ops]) {
+      await signIn(email);
+      const active = await gateway.engineers.list({ is_active: true, per_page: 100 });
+      expect(active.meta.total).toBe(2);
+      expect(active.data.map((engineer) => engineer.name)).toEqual(['Karim Nabil', 'Youssef Adel']);
+      expect(active.data.every((engineer) => engineer.role === 'field_engineer' && engineer.is_active)).toBe(true);
+      expect(active.data.every((engineer) => !('password' in engineer))).toBe(true);
+
+      const searched = await gateway.engineers.list({ search: 'engineer2@demo' });
+      expect(searched.data.map((engineer) => engineer.id)).toEqual([4]);
+
+      const inactive = await gateway.engineers.list({ is_active: false });
+      expect(inactive.meta.total).toBe(0);
+
+      const firstPage = await gateway.engineers.list({ per_page: 1, page: 2 });
+      expect(firstPage.data.map((engineer) => engineer.name)).toEqual(['Youssef Adel']);
+      expect(firstPage.meta).toMatchObject({ current_page: 2, per_page: 1, total: 2, last_page: 2, from: 2, to: 2 });
+    }
+  });
+
+  it('denies the engineer directory to non-staff roles and field engineers', async () => {
+    for (const email of [EMAIL.reviewer, EMAIL.approver, EMAIL.customer1, EMAIL.engineer1]) {
+      await signIn(email);
+      await expectApiError(gateway.engineers.list(), 403, 'FORBIDDEN');
+    }
+  });
+});
+
 describe('workflow rules', () => {
   it('requires the technical review to be claimed before a decision, and prevents duplicate claims', async () => {
     await signIn(EMAIL.reviewer);

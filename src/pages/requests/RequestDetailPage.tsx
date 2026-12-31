@@ -54,13 +54,6 @@ import {
   ReportStatusBadge,
   CertificateStatusBadge,
 } from '../../components/domain';
-import { DEMO_MODE } from '../../config';
-
-const DEMO_ENGINEERS = [
-  { id: 3, name: 'Karim Nabil', detail: 'Senior Field Service Engineer' },
-  { id: 4, name: 'Youssef Adel', detail: 'Field Service Engineer' },
-];
-
 /* -------------------------------------------------------------------------- */
 /* Schedule modal                                                             */
 /* -------------------------------------------------------------------------- */
@@ -213,13 +206,19 @@ function AssignModal({
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const pending = usePending();
+  const engineersQuery = useQuery('engineers:active', () =>
+    api.engineers.list({ is_active: true, per_page: 100 }),
+  );
+  const engineers = engineersQuery.data?.data ?? [];
+  const selectDisabled =
+    engineersQuery.loading || Boolean(engineersQuery.error) || (engineersQuery.data !== null && engineers.length === 0);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setFormError(null);
     const numeric = Number(engineerId);
-    if (!engineerId || !Number.isInteger(numeric) || numeric <= 0) {
-      setErrors({ engineer_id: ['Enter a valid engineer ID.'] });
+    if (!engineerId || !Number.isInteger(numeric) || numeric <= 0 || !engineers.some((engineer) => engineer.id === numeric)) {
+      setErrors({ engineer_id: ['Select an active field engineer.'] });
       return;
     }
     try {
@@ -246,7 +245,7 @@ function AssignModal({
           <Button variant="secondary" onClick={onClose} disabled={pending.isPending}>
             Cancel
           </Button>
-          <Button type="submit" form="assign-form" loading={pending.isPending}>
+          <Button type="submit" form="assign-form" loading={pending.isPending} disabled={selectDisabled}>
             {currentEngineer ? 'Reassign engineer' : 'Assign engineer'}
           </Button>
         </>
@@ -260,43 +259,49 @@ function AssignModal({
             the API.
           </Alert>
         ) : null}
-        {DEMO_MODE ? (
-          <Field label="Field engineer" htmlFor="assign-engineer" required error={errors.engineer_id}>
-            <SelectInput
-              id="assign-engineer"
-              value={engineerId}
-              invalid={Boolean(errors.engineer_id)}
-              onChange={(event) => setEngineerId(event.target.value)}
-            >
-              <option value="">Select an engineer…</option>
-              {DEMO_ENGINEERS.map((engineer) => (
-                <option key={engineer.id} value={engineer.id}>
-                  {engineer.name} — {engineer.detail}
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-        ) : (
-          <Field
-            label="Engineer user ID"
-            htmlFor="assign-engineer"
-            required
-            error={errors.engineer_id}
-            hint="The live API has no engineer directory endpoint yet. Enter the numeric user ID of an active field engineer (ask an administrator if you do not know it)."
+        {engineersQuery.error ? (
+          <Alert tone="danger">
+            Could not load field engineers.{' '}
+            <button type="button" className="link-action" onClick={engineersQuery.reload}>
+              Retry
+            </button>
+          </Alert>
+        ) : null}
+        {!engineersQuery.loading && !engineersQuery.error && engineersQuery.data !== null && engineers.length === 0 ? (
+          <Alert tone="warning">No active field engineers are available to assign.</Alert>
+        ) : null}
+        <Field
+          label="Field engineer"
+          htmlFor="assign-engineer"
+          required
+          error={errors.engineer_id}
+          hint="Only active field engineers are listed."
+        >
+          <SelectInput
+            id="assign-engineer"
+            value={engineerId}
+            invalid={Boolean(errors.engineer_id)}
+            disabled={selectDisabled}
+            onChange={(event) => {
+              setEngineerId(event.target.value);
+              if (errors.engineer_id) {
+                setErrors((previous) => {
+                  const next = { ...previous };
+                  delete next.engineer_id;
+                  return next;
+                });
+              }
+            }}
           >
-            <TextInput
-              id="assign-engineer"
-              type="number"
-              min={1}
-              step={1}
-              inputMode="numeric"
-              placeholder="e.g. 5"
-              value={engineerId}
-              invalid={Boolean(errors.engineer_id)}
-              onChange={(event) => setEngineerId(event.target.value)}
-            />
-          </Field>
-        )}
+            <option value="">{engineersQuery.loading ? 'Loading engineers…' : 'Select an engineer…'}</option>
+            {engineers.map((engineer) => (
+              <option key={engineer.id} value={engineer.id}>
+                {engineer.name}
+                {engineer.job_title ? ` — ${engineer.job_title}` : engineer.email ? ` — ${engineer.email}` : ''}
+              </option>
+            ))}
+          </SelectInput>
+        </Field>
         <Field label="Assignment notes" htmlFor="assign-notes" error={errors.notes} hint="Optional — visible to the engineer on the task.">
           <TextareaInput
             id="assign-notes"

@@ -21,6 +21,7 @@ import type {
   EquipmentFilters,
   EquipmentHistory,
   EquipmentPayload,
+  EngineerFilters,
   ListParams,
   LoginPayload,
   LoginResponse,
@@ -121,6 +122,9 @@ export interface ApiGateway {
     admin(): Promise<AdminDashboard>;
     customer(): Promise<CustomerDashboard>;
     engineer(): Promise<EngineerDashboard>;
+  };
+  engineers: {
+    list(filters?: EngineerFilters): Promise<PaginatedResult<User>>;
   };
   organizations: {
     list(filters?: OrganizationFilters): Promise<PaginatedResult<Organization>>;
